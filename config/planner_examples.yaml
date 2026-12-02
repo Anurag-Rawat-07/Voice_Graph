@@ -1,0 +1,81 @@
+# =====================================================================================
+# config/planner_examples.yaml
+# PURPOSE: few-shot examples (transcript -> workflow) included in the planner prompt so the model
+#   learns our exact JSON shape, id style, dependency and templating conventions.
+# MILESTONE: M3 (loaded by backend/app/llm/planner.py / prompts.py).
+# LEARN FIRST: few-shot prompting, why examples beat long instructions (see ROADMAP M3).
+# FORMAT: list of {transcript, workflow}; workflow mirrors the Workflow/Step pydantic models
+#   (id/created_at omitted — the server assigns them).
+# RULES: keep 3-5 short examples; only use tools present in config/tools_allowlist.yaml; show at
+#   least one parallel layer, one {{steps.<id>.output}} reference and one destructive step.
+#   Examples are prompt content: changing them is a prompt change -> record it in docs/PROMPTS.md.
+# EDGE CASES & SAFETY: never include real personal data, URLs with tokens, or secrets.
+# TESTS: test_planner.py asserts every example validates against the Workflow model (M3).
+# =====================================================================================
+version: 1
+
+examples:
+  - transcript: "Save a note called groceries with milk, eggs and bread."
+    workflow:
+      title: Save groceries note
+      steps:
+        - id: create_groceries
+          name: Create groceries note
+          server: notes
+          tool: create_note
+          arguments: {title: groceries, body: "milk, eggs, bread"}
+          depends_on: []
+          risk: write
+          requires_approval: true
+
+  - transcript: "Fetch the Python release notes page and the Node release notes page, then save a note comparing them."
+    workflow:
+      title: Compare release notes
+      steps:
+        - id: fetch_python
+          name: Fetch Python release notes
+          server: fetch
+          tool: fetch
+          arguments: {url: "https://example.com/python-release-notes"}
+          depends_on: []
+          risk: read
+          requires_approval: false
+        - id: fetch_node
+          name: Fetch Node release notes
+          server: fetch
+          tool: fetch
+          arguments: {url: "https://example.com/node-release-notes"}
+          depends_on: []
+          risk: read
+          requires_approval: false
+        - id: save_comparison
+          name: Save comparison note
+          server: notes
+          tool: create_note
+          arguments:
+            title: Release notes comparison
+            body: "Python: {{steps.fetch_python.output}}\n\nNode: {{steps.fetch_node.output}}"
+          depends_on: [fetch_python, fetch_node]
+          risk: write
+          requires_approval: true
+
+  - transcript: "Find my notes about the dentist and delete them."
+    workflow:
+      title: Delete dentist notes
+      steps:
+        - id: find_dentist
+          name: Search dentist notes
+          server: notes
+          tool: search_notes
+          arguments: {query: dentist}
+          depends_on: []
+          risk: read
+          requires_approval: false
+        - id: delete_dentist
+          name: Delete matching notes
+          server: notes
+          tool: delete_note
+          arguments: {note_id: "{{steps.find_dentist.output.0.id}}"}
+          depends_on: [find_dentist]
+          risk: destructive
+          requires_approval: true

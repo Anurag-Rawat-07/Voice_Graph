@@ -1,0 +1,98 @@
+# =====================================================================================
+# docker-compose.yml
+# PURPOSE: run the whole stack locally with one command (`make up`): frontend, backend, the Docker
+#   MCP Gateway and our notes-mcp server.
+# MILESTONE: M1 (backend + frontend), M4 (mcp-gateway + notes-mcp). Status: SCAFFOLD — untested.
+# LEARN FIRST: Compose services, networks, volumes, healthchecks, depends_on conditions, env_file
+#   (see ROADMAP M1); Docker MCP Gateway (see ROADMAP M4 and gateway/README.md).
+#
+# CONTENTS TO IMPLEMENT / VERIFY:
+#   networks:
+#     - frontend_net: browser-facing services (frontend <-> backend).
+#     - tools_net:    backend <-> mcp-gateway <-> MCP servers. The frontend is NOT on it, so the
+#                     browser can never reach tools directly.
+#   volumes:
+#     - backend_data: SQLite file for workflows/runs/events (DATABASE_URL points here).
+#     - notes_data:   SQLite file for notes-mcp.
+#     NEVER `docker volume rm` these without asking: they hold user data.
+#   services:
+#     - backend:     build ./backend; port 8000; env_file .env; healthcheck GET /api/health;
+#                    depends_on mcp-gateway (service_started; the app retries the MCP connection).
+#     - frontend:    build ./frontend (dev stage); port 5173; depends_on backend (service_healthy).
+#     - mcp-gateway: Docker MCP Gateway image; streamable HTTP transport on port 8811 (internal only);
+#                    needs the Docker socket to launch catalog servers as containers — that is a
+#                    powerful privilege, documented in gateway/README.md.
+#                    VERIFY every flag against the Docker MCP Gateway docs before using (M4).
+#     - notes-mcp:   build ./mcp-servers/notes-mcp; streamable HTTP on port 8000 inside tools_net;
+#                    the gateway is configured to proxy to it (see gateway/README.md).
+#
+# EDGE CASES & SAFETY:
+#   - No secrets in this file: use env_file (.env, git-ignored).
+#   - Only expose ports the browser needs (5173, 8000). Gateway and notes-mcp stay internal.
+#   - Containers run as non-root (see Dockerfiles). Read-only root FS where practical (M8).
+# TESTS: `docker compose config` must succeed (CI, M9); `make up` + health checks (M1/M4).
+# REFERENCES: Docker docs "Compose file reference", "Docker MCP Gateway", "Docker MCP Toolkit".
+# =====================================================================================
+name: voicegraph
+
+services:
+  backend:
+    build:
+      context: ./backend
+      target: runtime
+    env_file: .env
+    environment:
+      # Inside compose, the gateway is reached by service name. Overrides .env for containers.
+      MCP_GATEWAY_URL: http://mcp-gateway:8811/mcp
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend_data:/app/data
+    networks: [frontend_net, tools_net]
+    depends_on:
+      mcp-gateway:
+        condition: service_started
+    healthcheck:
+      # TODO(M1): confirm the health path and that python is available in the runtime image
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    ports:
+      - "5173:5173"
+    networks: [frontend_net]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  mcp-gateway:
+    # TODO(M4): verify image name, flags and transport in the Docker MCP Gateway docs.
+    image: docker/mcp-gateway
+    command:
+      - --transport=streaming
+      - --port=8811
+      - --servers=fetch
+    volumes:
+      # Lets the gateway start catalog MCP servers as sibling containers. Powerful: see gateway/README.md.
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [tools_net]
+
+  notes-mcp:
+    build:
+      context: ./mcp-servers/notes-mcp
+    volumes:
+      - notes_data:/data
+    networks: [tools_net]
+
+networks:
+  frontend_net: {}
+  tools_net: {}
+
+volumes:
+  backend_data: {}
+  notes_data: {}

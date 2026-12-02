@@ -1,0 +1,73 @@
+# =====================================================================================
+# config/tools_allowlist.yaml
+# PURPOSE: the single list of MCP tools VoiceGraph may offer to the planner and execute, with a
+#   risk level per tool. Anything not listed here is invisible to the planner and refused by the
+#   executor (default deny).
+# MILESTONE: M4 (loaded by backend/app/mcp/tool_registry.py); hardened in M8.
+# LEARN FIRST: least privilege, default-deny allowlists, MCP tool names (see ROADMAP M4).
+#
+# FORMAT:
+#   servers:
+#     <server name as exposed by the gateway>:
+#       tools:
+#         <tool name>:
+#           risk: read | write | destructive
+#           requires_approval: true|false   # optional; FORCED to true for write/destructive
+#           timeout_s: <int>                 # optional default timeout for steps using this tool
+#           notes: <why this risk level>
+#
+# RULES (enforced in code, tested in test_tool_registry.py / test_approvals.py):
+#   - risk is mandatory. write and destructive ALWAYS require approval, even if
+#     requires_approval: false is written here or the planner says otherwise.
+#   - Tool names must match what the gateway reports (`docker mcp tools ls`, verify in M4).
+#     The names below are best guesses at scaffold time — VERIFY each one before M4 is done.
+#   - Servers listed here must also be listed in gateway/servers.md.
+# EDGE CASES & SAFETY: a typo here silently hides a tool (safe failure). Changing this file
+#   requires owner approval (CLAUDE.md workflow step 2).
+# REFERENCES: Docker MCP Catalog server pages (tool lists), MCP spec "Tools".
+# =====================================================================================
+version: 1
+
+servers:
+  notes:
+    tools:
+      list_notes:
+        risk: read
+        notes: lists note titles/ids only
+      search_notes:
+        risk: read
+      create_note:
+        risk: write
+        notes: creates data; approval required
+      delete_note:
+        risk: destructive
+        notes: permanently removes a note
+
+  fetch:
+    tools:
+      fetch:
+        risk: read
+        timeout_s: 20
+        notes: outbound HTTP GET; output is untrusted text (possible prompt injection)
+
+  github:
+    tools:
+      search_repositories:
+        risk: read
+      get_issue:
+        risk: read
+      list_issues:
+        risk: read
+      create_issue:
+        risk: write
+        notes: visible to other people; always approve
+
+  filesystem:
+    tools:
+      list_directory:
+        risk: read
+      read_file:
+        risk: read
+      write_file:
+        risk: write
+        notes: scoped to the single mounted directory in gateway/servers.md

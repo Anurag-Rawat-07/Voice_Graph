@@ -1,0 +1,24 @@
+/*
+ * =====================================================================================
+ * frontend/src/styles/index.css
+ * PURPOSE: global stylesheet: imports Tailwind and defines a few app-wide CSS variables
+ *   (status colours, focus ring) plus React Flow base styles.
+ * MILESTONE: M1 (Tailwind import), M6 (React Flow styles, status colours).
+ * LEARN FIRST: Tailwind v4 CSS-first config (@import, @theme), CSS custom properties,
+ *   prefers-reduced-motion (ROADMAP M1/M6).
+ * CONTENTS TO IMPLEMENT:
+ *   @import "tailwindcss";                         (works once SETUP.md step 2 is done)
+ *   @import "@xyflow/react/dist/style.css";        (M6)
+ *   @theme { --color-status-running: ...; --color-status-failed: ...; ... }  — one colour per
+ *     StepStatus, all with >= 4.5:1 contrast against node backgrounds
+ *   :focus-visible { outline: 2px solid ...; }     — visible keyboard focus everywhere
+ *   @media (prefers-reduced-motion: reduce) { disable the running-node pulse animation }
+ * EDGE CASES & SAFETY: colour is never the only status signal (StepNode also shows text/icon).
+ * TESTS: visual only; e2e screenshots optional (M10).
+ * REFERENCES: Tailwind docs "Installing with Vite", "Theme variables"; React Flow docs
+ *   "Theming"; WCAG 2.2 "Contrast (Minimum)".
+ * =====================================================================================
+ */
+
+/* TODO(M1): uncomment after SETUP.md step 2 installs Tailwind */
+/* @import "tailwindcss"; */

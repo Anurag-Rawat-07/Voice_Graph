@@ -1,0 +1,82 @@
+# =====================================================================================
+# .github/workflows/ci.yaml
+# PURPOSE: on every push / PR: lint, type-check and unit-test the backend and notes-mcp, and
+#   lint/test/build the frontend. No secrets, no paid API calls (all providers mocked).
+# MILESTONE: M9 (made green and required). Changes need owner approval (CLAUDE.md).
+# LEARN FIRST: GitHub Actions jobs/steps, caching, path filters, least-privilege permissions
+#   (ROADMAP M9).
+# CONTENTS:
+#   backend:   setup uv -> uv sync -> ruff check -> ruff format --check -> mypy app -> pytest
+#   notes-mcp: setup uv -> uv sync -> ruff -> mypy src -> pytest
+#   frontend:  skipped until frontend/package.json exists (M1); then npm ci -> lint -> test ->
+#              build
+#   compose:   `docker compose config -q` validates docker-compose.yml (needs a .env: CI copies
+#              .env.example)
+# EDGE CASES & SAFETY: permissions: contents: read; pin action major versions; integration/eval
+#   tests stay skipped (no GATEWAY/EVALS env).
+# REFERENCES: GitHub docs "Workflow syntax for GitHub Actions"; astral-sh/setup-uv README;
+#   actions/setup-node README.
+# =====================================================================================
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy app
+      - run: uv run pytest
+
+  notes-mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-servers/notes-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('frontend/package.json') != '' }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test -- --run
+      - run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose config -q

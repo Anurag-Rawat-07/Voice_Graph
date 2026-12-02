@@ -1,0 +1,92 @@
+# =====================================================================================
+# backend/pyproject.toml
+# PURPOSE: package metadata, dependencies and tool configuration (ruff, mypy, pytest) for the
+#   VoiceGraph FastAPI backend. `uv sync` installs from here (+ uv.lock).
+# MILESTONE: M0 (created); every later milestone may add deps ONLY with an ADR (CLAUDE.md).
+# LEARN FIRST: PEP 621 project metadata, PEP 735 dependency groups, uv lockfiles (ROADMAP M0).
+# NOTES:
+#   - `openai` is used purely as a client for OpenAI-compatible endpoints (Groq, Cerebras, Ollama);
+#     base URLs and model names come from env vars (ADR-001).
+#   - YAML config (tools_allowlist.yaml, planner_examples.yaml, planner_cases.yaml) needs a YAML
+#     parser. PyYAML is NOT added yet: decide in M3/M4 with an ADR (CLAUDE.md: no deps without asking).
+#   - No aiosqlite: SQLite access is sync via SQLModel and run off the event loop (ADR-002).
+# REFERENCES: uv docs ("Managing dependencies"), ruff docs ("Configuring Ruff"), mypy docs
+#   ("The mypy configuration file"), pytest docs ("Configuration"), pytest-asyncio docs.
+# =====================================================================================
+[project]
+name = "voicegraph-backend"
+version = "0.0.0"
+description = "VoiceGraph backend: voice -> workflow graph -> MCP tool execution"
+readme = "CLAUDE.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+    "websockets>=12",
+    "sqlmodel>=0.0.21",
+    "mcp>=1.9",
+    "openai>=1.40",
+    "apscheduler>=3.10,<4",
+    "structlog>=24.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "ASYNC",    # async pitfalls
+    "S",        # bandit (security)
+    "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is the point of tests
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.10"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: needs a running Docker MCP Gateway; opt-in with GATEWAY=1",
+    "eval: calls a real LLM to score the planner; opt-in with EVALS=1",
+]

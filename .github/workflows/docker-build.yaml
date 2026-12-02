@@ -1,0 +1,48 @@
+# =====================================================================================
+# .github/workflows/docker-build.yaml
+# PURPOSE: build the backend, frontend (production target) and notes-mcp images when a version
+#   tag (v*) is pushed, to prove the Dockerfiles work. Images are NOT pushed to any registry
+#   (pushing would need an ADR + owner approval).
+# MILESTONE: M9.
+# LEARN FIRST: docker/build-push-action, Buildx cache, matrix builds (ROADMAP M9).
+# CONTENTS: matrix over the three build contexts; push: false; GitHub Actions cache.
+# EDGE CASES & SAFETY: no registry credentials; permissions read-only; the frontend image fails
+#   to build until frontend/SETUP.md has generated package.json (M1) — expected before then.
+# REFERENCES: Docker docs "GitHub Actions" (docker/build-push-action, cache backends).
+# =====================================================================================
+name: docker-build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backend
+            context: backend
+            target: runtime
+          - name: notes-mcp
+            context: mcp-servers/notes-mcp
+            target: runtime
+          - name: frontend
+            context: frontend
+            target: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

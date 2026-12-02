@@ -1,0 +1,43 @@
+# PURPOSE: keep secrets, build output, caches and local data out of git.
+# MILESTONE: M0 (extend when a milestone adds new generated files).
+# SAFETY: .env and any .env.* except .env.example must never be committed.
+
+# --- secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# --- node / frontend ---
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+*.tsbuildinfo
+
+# --- local data ---
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- editors / OS ---
+.idea/
+.vscode/
+.DS_Store

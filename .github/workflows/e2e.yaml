@@ -1,0 +1,35 @@
+# =====================================================================================
+# .github/workflows/e2e.yaml
+# PURPOSE: run the Playwright journey (tests/e2e/voice-to-run.spec.ts) against the app with ALL
+#   providers mocked — no Groq/LLM keys exist in CI.
+# MILESTONE: M9. Status: SCAFFOLD — job is skipped until frontend/package.json exists.
+# LEARN FIRST: Playwright in CI, browser install caching, uploading reports as artifacts
+#   (ROADMAP M9).
+# CONTENTS TO IMPLEMENT:
+#   - setup uv + node; uv sync (backend); npm ci; npx playwright install --with-deps chromium
+#   - start backend with fake providers (mechanism decided in M9, e.g. FAKE_PROVIDERS=1 env)
+#   - npx playwright test; upload playwright-report on failure
+# EDGE CASES & SAFETY: no secrets; timeouts on the whole job (15 min).
+# REFERENCES: Playwright docs "Continuous Integration" (GitHub Actions).
+# =====================================================================================
+name: e2e
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ hashFiles('frontend/package.json') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: echo "TODO(M9) - install deps, start mocked backend, run playwright" && exit 1
