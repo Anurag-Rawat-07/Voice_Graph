@@ -19,6 +19,11 @@ VoiceGraph is a voice-driven workflow automation app built as a learning project
 **Status: M0 scaffold.** Every file exists with a detailed learning header, but no features work
 yet. See [Project status](#project-status).
 
+**Reference implementation:** every source file ends with a commented-out `REFERENCE
+IMPLEMENTATION` block (the full code for its milestones, with an explanation above each
+function) to use as an answer key while you build each milestone by hand. The requirements,
+folder structure and a file-by-file walkthrough are in [SRS.md](SRS.md).
+
 > **Free-first:** the default path costs nothing. Speech-to-text and LLMs run on the **Groq** or
 > **Cerebras** free tiers through their OpenAI-compatible APIs. **Ollama** is a local, offline
 > fallback for the LLMs. Data is stored in **SQLite** and everything runs on local Docker. Free
@@ -158,7 +163,8 @@ TBD - milestone M10. The method and raw numbers are in [docs/LATENCY.md](docs/LA
 
 This is a learning project. My notes and guiding questions for each milestone are in
 [docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md). Prompt design notes are in
-[docs/PROMPTS.md](docs/PROMPTS.md).
+[docs/PROMPTS.md](docs/PROMPTS.md). The full specification and implementation guide is
+[SRS.md](SRS.md).
 
 ## License
 

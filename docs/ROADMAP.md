@@ -7,6 +7,10 @@ while any test, lint or type check fails).
 
 To find the files a milestone owns: `grep -rl "MILESTONE: M4" .`
 
+**Reference implementation:** each file ends with a commented `REFERENCE IMPLEMENTATION` block
+(verified in a scratch copy on 2026-12-03; see [SRS.md](../SRS.md) section 9). The boxes below
+stay unticked until YOU implement the code in the live files and every check passes.
+
 Learning phases referenced from file headers ("LEARN FIRST … see ROADMAP Mx") are the
 "Learning prerequisites" lists below; take notes under the same heading in `LEARNING_NOTES.md`.
 

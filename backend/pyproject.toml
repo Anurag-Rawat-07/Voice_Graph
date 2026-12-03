@@ -90,3 +90,16 @@ markers = [
     "integration: needs a running Docker MCP Gateway; opt-in with GATEWAY=1",
     "eval: calls a real LLM to score the planner; opt-in with EVALS=1",
 ]
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# # The reference code reads YAML (allowlist, planner examples, eval cases). Before typing
+# # it in: ask the owner, write the ADR, then run (in backend/):
+# #   uv add pyyaml
+# #   uv add --dev types-PyYAML        # type stubs so `mypy --strict` understands yaml
+# # APScheduler 3.x ships no type hints: keep `# type: ignore[import-untyped]` on its
+# # imports, or add a [[tool.mypy.overrides]] block with ignore_missing_imports = true.

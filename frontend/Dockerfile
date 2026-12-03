@@ -38,3 +38,24 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:stable-alpine AS production
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# # frontend/nginx.conf (M10) - copy into the production stage:
+# #   COPY nginx.conf /etc/nginx/conf.d/default.conf
+# server {
+#     listen 8080;                         # unprivileged image: no port 80 as non-root
+#     root /usr/share/nginx/html;
+#     location / {
+#         try_files $uri $uri/ /index.html;  # SPA fallback: unknown paths load the app
+#     }
+# }
+# # frontend/.dockerignore (M1):
+# #   node_modules
+# #   dist
+# #   test-results
+# #   playwright-report

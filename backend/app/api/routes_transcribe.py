@@ -39,3 +39,49 @@ router = APIRouter(prefix="/api", tags=["voice"])
 async def transcribe(file: UploadFile) -> TranscriptionResult:
     """Validate an uploaded audio clip and return its transcript."""
     raise NotImplementedError("Milestone M2")
+
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: implement the stub above step by step, using this as the answer key.
+# Keep the learning header; tick off CONTENTS TO IMPLEMENT as you go.
+# Verified 2026-12-03 in a scratch copy of the repo: ruff + mypy --strict clean,
+# backend pytest 75 passed / 17 opt-in skipped; notes-mcp pytest 8 passed.
+# =====================================================================================
+# """Speech-to-text endpoint."""
+#
+# from __future__ import annotations
+#
+# import time
+#
+# from fastapi import APIRouter, UploadFile
+#
+# from app.api import ServicesDep
+# from app.logging import get_logger
+# from app.voice.audio_utils import validate_audio
+# from app.voice.transcriber import TranscriptionResult
+#
+# router = APIRouter(prefix="/api", tags=["voice"])
+# log = get_logger(__name__)
+#
+#
+# # A thin route: read -> validate -> call the service -> return.
+# # Errors (AudioValidationError, TranscriptionError) are turned into HTTP responses by the
+# # exception handlers in app/main.py, so this function only describes the happy path.
+# @router.post("/transcribe")
+# async def transcribe(file: UploadFile, services: ServicesDep) -> TranscriptionResult:
+#     """Validate an uploaded audio clip and return its transcript."""
+#     settings = services.settings
+#     # Read at most max+1 bytes: enough to know "too large" without buffering a huge file.
+#     data = await file.read(settings.max_audio_bytes + 1)
+#     content_type = validate_audio(data, file.content_type, settings.max_audio_bytes)
+#     started = time.perf_counter()
+#     result = await services.transcriber.transcribe(data, "speech.webm", content_type)
+#     log.info(
+#         "transcribed", stt_ms=int((time.perf_counter() - started) * 1000), chars=len(result.text)
+#     )  # never log the audio or the text itself
+#     if len(result.text) > settings.max_transcript_chars:
+#         result.text = result.text[: settings.max_transcript_chars]
+#         result.warnings.append(f"transcript truncated to {settings.max_transcript_chars} chars")
+#     return result

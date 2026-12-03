@@ -37,3 +37,78 @@ router = APIRouter(tags=["events"])
 async def run_events(websocket: WebSocket, run_id: str) -> None:
     """Replay past events for a run, then stream live ones."""
     raise NotImplementedError("Milestone M5")
+
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: implement the stub above step by step, using this as the answer key.
+# Keep the learning header; tick off CONTENTS TO IMPLEMENT as you go.
+# Verified 2026-12-03 in a scratch copy of the repo: ruff + mypy --strict clean,
+# backend pytest 75 passed / 17 opt-in skipped; notes-mcp pytest 8 passed.
+# =====================================================================================
+# """WebSocket endpoint streaming run events."""
+#
+# from __future__ import annotations
+#
+# import asyncio
+# from typing import Any
+#
+# from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+#
+# from app.api import Services
+# from app.workflow.models import Event, EventType
+#
+# router = APIRouter(tags=["events"])
+# HEARTBEAT_S = 20.0
+#
+#
+# def _to_json(event: Event) -> dict[str, Any]:
+#     """The JSON shape the frontend expects (see frontend/src/lib/types.ts RunEvent)."""
+#     return {
+#         "seq": event.seq,
+#         "run_id": event.run_id,
+#         "step_id": event.step_id,
+#         "type": event.type.value,
+#         "payload": event.payload,
+#         "ts": event.ts.isoformat(),
+#     }
+#
+#
+# # The "no gaps, no duplicates" recipe:
+# #   1. SUBSCRIBE first (live events start queueing up)
+# #   2. REPLAY everything already in the DB with seq > after
+# #   3. drain the live queue, skipping anything with seq <= last sent
+# # If we replayed first and subscribed second, an event published in between would be
+# # lost. Subscribing first means it is in the queue (and maybe also in the replay -> the
+# # seq check drops the duplicate).
+# @router.websocket("/ws/runs/{run_id}")
+# async def run_events(websocket: WebSocket, run_id: str, after: int = 0) -> None:
+#     """Replay past events for a run, then stream live ones."""
+#     services: Services = websocket.app.state.services
+#     await websocket.accept()
+#     if await asyncio.to_thread(services.runs.get_run, run_id) is None:
+#         await websocket.close(code=4404)  # custom 4xxx code = "run not found"
+#         return
+#     with services.events.subscribe(run_id) as sub:
+#         try:
+#             last, finished = after, False
+#             for event in await services.events.replay(run_id, after):
+#                 await websocket.send_json(_to_json(event))
+#                 last, finished = event.seq or last, event.type == EventType.run_finished
+#             while not finished:
+#                 if sub.overflowed:  # slow client: close; it reconnects and replays
+#                     await websocket.close(code=1013)
+#                     return
+#                 try:
+#                     event = await asyncio.wait_for(sub.get(), HEARTBEAT_S)
+#                 except asyncio.TimeoutError:
+#                     await websocket.send_json({"type": "ping"})  # keeps proxies happy
+#                     continue
+#                 if (event.seq or 0) <= last:
+#                     continue
+#                 await websocket.send_json(_to_json(event))
+#                 last, finished = event.seq or last, event.type == EventType.run_finished
+#             await websocket.close(code=1000)  # normal close: run is done
+#         except WebSocketDisconnect:
+#             return  # the client left; the run keeps going (never cancel because of this)

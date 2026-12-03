@@ -96,3 +96,35 @@ networks:
 volumes:
   backend_data: {}
   notes_data: {}
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# # Changes to make while finishing M1/M4 (VERIFY gateway flags against the Docker docs):
+# #
+# # backend:
+# #   environment:
+# #     MCP_GATEWAY_URL: http://mcp-gateway:8811/mcp
+# #     DATABASE_URL: sqlite:////app/data/voicegraph.db       # 4 slashes = absolute path
+# #     TOOLS_ALLOWLIST_PATH: /app/config/tools_allowlist.yaml
+# #     PLANNER_EXAMPLES_PATH: /app/config/planner_examples.yaml
+# #   volumes:
+# #     - backend_data:/app/data
+# #     - ./config:/app/config:ro                             # read-only: the app never edits it
+# #
+# # frontend:
+# #   environment:
+# #     VITE_API_BASE_URL: http://localhost:8000              # the BROWSER calls this URL
+# #
+# # notes-mcp:
+# #   environment: [NOTES_TRANSPORT=http, NOTES_HOST=0.0.0.0, NOTES_PORT=8000,
+# #                 NOTES_DB_PATH=/data/notes.db]
+# #   healthcheck: python -c "import socket; socket.create_connection(('localhost', 8000))"
+# #
+# # mcp-gateway: the gateway must know about notes-mcp. Depending on the gateway version this
+# #   is a catalog entry or a `--servers`/config file pointing at http://notes-mcp:8000/mcp.
+# #   Record the exact mechanism in gateway/README.md and the enabled servers in
+# #   gateway/servers.md (CLAUDE.md: ask before enabling any new server).

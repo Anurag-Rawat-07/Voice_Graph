@@ -88,3 +88,76 @@ Then update the README Commands table and tick the M1 frontend task in `docs/ROA
 
 - `VITE_API_BASE_URL`: the backend URL as seen from the browser, e.g. the local backend on port
   8000. This is the only frontend env var, and it is public (never a secret).
+
+## 8. Reference config files (answer key)
+
+These are the config files the steps above ask you to create. The Vitest `test` block and
+`tests/setup.ts` were verified on 2026-12-03 in a scratch project (tsc strict clean, Vitest 38
+passed); the `plugins`/`proxy` lines and the Playwright config are (untested). Versions move fast: compare with the current docs before copying.
+
+`vite.config.ts` (merge the `test` block into the file Vite generated; keep its `react()` and
+`tailwindcss()` plugins, and add a dev proxy so `/api` and `/ws` reach the backend):
+
+```ts
+/// <reference types="vitest/config" />
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      "/api": "http://localhost:8000",
+      "/ws": { target: "ws://localhost:8000", ws: true },
+    },
+  },
+  test: {
+    environment: "jsdom",
+    globals: false,
+    setupFiles: ["./tests/setup.ts"],
+    include: ["tests/unit/**/*.test.{ts,tsx}"],
+  },
+});
+```
+
+`tests/setup.ts` (the `afterEach(cleanup)` line is REQUIRED when `globals: false`, otherwise
+components from earlier tests stay mounted and queries find duplicates):
+
+```ts
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+// With `globals: false`, Testing Library cannot register its automatic cleanup, so we
+// unmount everything rendered by the previous test ourselves.
+afterEach(cleanup);
+
+// jsdom does not implement <dialog>.showModal()/close(): minimal stand-ins so dialogs open.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  this.open = false;
+};
+```
+
+`playwright.config.ts`:
+
+```ts
+import { defineConfig, devices } from "@playwright/test";
+
+// Playwright starts the Vite dev server itself (webServer) and gives Chromium a FAKE
+// microphone, so the push-to-talk flow works in CI without hardware or permission popups.
+export default defineConfig({
+  testDir: "tests/e2e",
+  timeout: 30_000,
+  use: {
+    baseURL: "http://localhost:5173",
+    trace: "on-first-retry",
+    launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: { command: "npm run dev -- --port 5173", url: "http://localhost:5173", reuseExistingServer: true },
+});
+```

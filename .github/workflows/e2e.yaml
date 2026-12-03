@@ -33,3 +33,23 @@ jobs:
         with:
           node-version: lts/*
       - run: echo "TODO(M9) - install deps, start mocked backend, run playwright" && exit 1
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# # Replace the TODO step with these (every backend call is mocked inside the spec):
+#       - working-directory: frontend
+#         run: npm ci
+#       - working-directory: frontend
+#         run: npx playwright install --with-deps chromium
+#       - working-directory: frontend
+#         run: npx playwright test
+#       - if: failure()
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: playwright-report
+#           path: frontend/playwright-report
+#           retention-days: 7

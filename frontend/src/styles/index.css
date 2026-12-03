@@ -22,3 +22,44 @@
 
 /* TODO(M1): uncomment after SETUP.md step 2 installs Tailwind */
 /* @import "tailwindcss"; */
+
+/*
+ * ====================================================================================
+ * REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+ *
+ * How to use: after SETUP.md steps 2-3, replace the TODO lines above with the CSS below.
+ * (Original /* */ comments are shown as NOTE: lines.) Built only as part of the scratch
+ * project's type-check; visual result (untested).
+ * ====================================================================================
+ * NOTE: Tailwind v4: one import pulls in the whole framework (needs @tailwindcss/vite).
+ * @import "tailwindcss";
+ * NOTE: React Flow's base styles (node/edge positioning, controls).
+ * @import "@xyflow/react/dist/style.css";
+ *
+ * NOTE: Design tokens: one colour per step status. Tailwind v4 turns --color-* into utilities
+ *    such as bg-status-failed. Check contrast (>= 4.5:1) with a contrast checker.
+ * @theme {
+ *   --color-status-pending: #64748b;
+ *   --color-status-running: #1d4ed8;
+ *   --color-status-succeeded: #15803d;
+ *   --color-status-failed: #b91c1c;
+ *   --color-status-awaiting: #b45309;
+ *   --color-status-skipped: #6b7280;
+ * }
+ *
+ * NOTE: Visible keyboard focus everywhere (never remove outlines without a replacement).
+ * :focus-visible {
+ *   outline: 2px solid #4f46e5;
+ *   outline-offset: 2px;
+ * }
+ *
+ * NOTE: People who ask the OS for less motion get no pulsing nodes.
+ * @media (prefers-reduced-motion: reduce) {
+ *   *,
+ *   *::before,
+ *   *::after {
+ *     animation: none !important;
+ *     transition: none !important;
+ *   }
+ * }
+ */

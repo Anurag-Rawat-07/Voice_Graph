@@ -25,3 +25,40 @@ set -euo pipefail
 
 echo "TBD - milestone M10: scripts/seed_demo.sh is a scaffold stub (see header)." >&2
 exit 1
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# #!/usr/bin/env bash
+# # Seeds demo data through the PUBLIC API only (never touches database files).
+# set -euo pipefail
+# API="${API_BASE_URL:-http://localhost:8000}"
+#
+# # Safety: refuse to seed a non-local backend unless --force is given.
+# if [[ ! "$API" =~ ^http://(localhost|127\.0\.0\.1) && "${1:-}" != "--force" ]]; then
+#   echo "refusing to seed $API (not localhost); pass --force if you really mean it" >&2
+#   exit 1
+# fi
+#
+# # 1. wait up to 30 s for readiness (DB + gateway)
+# for _ in $(seq 30); do
+#   curl -sf "$API/api/health/ready" >/dev/null && break
+#   sleep 1
+# done
+#
+# # 2. skip if the demo workflow already exists (idempotent)
+# if curl -sf "$API/api/workflows?saved=true" | grep -q '"Demo: morning notes"'; then
+#   echo "demo data already present"; exit 0
+# fi
+#
+# # 3. create the demo workflow. /plan costs ONE free-tier LLM call; the transcript is
+# #    fixed and harmless. Running it creates the notes (after you approve create_note).
+# WF=$(curl -sf -H 'content-type: application/json' \
+#   -d '{"transcript":"create three notes: groceries (milk, eggs), dentist (tuesday 9am), release notes (v1 shipped)"}' \
+#   "$API/api/workflows/plan")
+# ID=$(printf '%s' "$WF" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+# curl -sf -X POST "$API/api/workflows/$ID/save" >/dev/null
+# echo "saved demo workflow $ID - run it from the UI and approve the create_note steps"

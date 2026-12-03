@@ -77,3 +77,33 @@ gateway:
 clean:
 	find . -type d \( -name __pycache__ -o -name .pytest_cache -o -name .ruff_cache -o -name .mypy_cache \) -prune -exec rm -r {} +
 	rm -r $(FRONTEND)/dist 2>/dev/null || true
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# # Replace the "TBD" targets with these once their milestone is done (M1, M4, M9).
+# # Each recipe line runs in its own shell, so `cd x && cmd` must stay on ONE line.
+#
+# dev:            ## M1: backend + frontend locally, no Docker (Ctrl+C stops both)
+# 	./scripts/dev.sh
+#
+# up:             ## M1: build images and start the stack in the background
+# 	docker compose up -d --build
+#
+# down:           ## M1: stop the stack (volumes, i.e. your data, are KEPT)
+# 	docker compose down
+#
+# logs:           ## M1: follow the last 200 log lines of every service
+# 	docker compose logs -f --tail=200
+#
+# gateway:        ## M4: only the MCP gateway + notes-mcp (useful for GATEWAY=1 tests)
+# 	docker compose up -d --build mcp-gateway notes-mcp
+#
+# test-e2e:       ## M9: Playwright with every backend call mocked (no keys needed)
+# 	cd $(FRONTEND) && npx playwright test
+#
+# seed:           ## M10: demo data (calls the local API only)
+# 	./scripts/seed_demo.sh

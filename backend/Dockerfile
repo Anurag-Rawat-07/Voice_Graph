@@ -33,3 +33,20 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+
+# =====================================================================================
+# REFERENCE IMPLEMENTATION (commented out on purpose: type it in yourself)
+#
+# How to use: apply these changes when you reach the milestone in the header above.
+# (untested) - check it against the current docs when you get to this milestone.
+# =====================================================================================
+# # backend/.dockerignore (M1) - keeps images small and secrets out:
+# .venv
+# __pycache__
+# .pytest_cache
+# .ruff_cache
+# .mypy_cache
+# tests
+# data
+# *.db
+# .env

@@ -38,3 +38,31 @@ Template:
 - Next: M1 — run `frontend/SETUP.md`, implement `config.py`, `logging.py`, `main.py`, health route,
   Dockerfiles and compose for backend + frontend.
 - What I learned: (owner to fill in)
+
+## 2026-12-03 — Reference implementation for M1–M10 (commented) + SRS
+
+- Done: wrote a complete reference implementation for every milestone and embedded it as a
+  commented-out `REFERENCE IMPLEMENTATION` block at the bottom of each file (82 files: backend
+  app + tests, notes-mcp, frontend src + tests, Makefile, scripts, compose, Dockerfiles, e2e CI,
+  pyproject notes). Stubs and learning headers are unchanged, so nothing new runs yet. Added
+  `SRS.md` (requirements, interfaces, data model, folder structure, file-by-file walkthrough,
+  setup/commands). New comment-only files: `backend/tests/unit/test_repositories.py`,
+  `test_scheduler.py`, `test_debugger.py`, `frontend/tests/unit/fixtures.ts`. Reference config
+  files (vite/vitest setup/playwright) added to `frontend/SETUP.md` section 8.
+- Checks: on the repo, `make lint` passes and `make test` gives 62 + 6 skipped (unchanged). The
+  reference code itself was verified in a scratch copy: backend ruff + mypy --strict clean,
+  pytest 75 passed / 17 opt-in skipped; notes-mcp 8 passed; frontend tsc strict clean, Vitest
+  38 passed; uvicorn smoke test (health 200, ready 503 degraded without gateway). Not run:
+  Docker, real gateway, real Groq/LLM, Playwright.
+- Problems & how they were solved: ruff reads `# noqa` even inside comments, so markers in the
+  blocks are written as `# [noqa: X]` (add back when uncommenting). Testing Library needs
+  `afterEach(cleanup)` when Vitest `globals: false`; jsdom needs a `<dialog>` polyfill.
+  An executor bug surfaced by tests (an unexpected exception in one step aborted the run) was
+  fixed with a per-step crash guard.
+- Open decisions: PyYAML (+ types-PyYAML) needs an ADR before the YAML-reading code is used;
+  gateway flags/registration of notes-mcp must be verified (see SRS section 11). ROADMAP boxes
+  stay unticked. Nothing committed (owner asked not to commit).
+- Next: M1 — implement config.py, logging.py, main.py, routes_health.py using the reference
+  blocks; run frontend/SETUP.md.
+- What I learned: (owner to fill in)
+
